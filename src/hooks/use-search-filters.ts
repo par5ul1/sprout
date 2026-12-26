@@ -1,6 +1,12 @@
+import { format, isValid, parseISO } from "date-fns";
 import { useQueryState } from "nuqs";
 import { useCallback } from "react";
 import type { SearchFilters } from "@/types/github";
+
+function parseDate(value: string) {
+  const date = parseISO(value);
+  return isValid(date) ? date : null;
+}
 
 const DEFAULT_FILTERS: SearchFilters = {
   languages: [],
@@ -20,15 +26,15 @@ const KEYS = {
   perPage: "pp",
 };
 
-const serializeFilters = (filters: SearchFilters): string => {
+export const serializeFilters = (filters: SearchFilters): string => {
   const parts: string[] = [];
 
   if (filters.languages.length > 0) {
-    parts.push(`${KEYS.languages}:${filters.languages.join(",")}`);
+    parts.push(`${KEYS.languages}:${filters.languages.map(encodeURIComponent).join(",")}`);
   }
 
-  const fromDate = filters.dateRange.from?.toISOString().split("T")[0] || "";
-  const toDate = filters.dateRange.to?.toISOString().split("T")[0] || "";
+  const fromDate = filters.dateRange.from ? format(filters.dateRange.from, "yyyy-MM-dd") : "";
+  const toDate = filters.dateRange.to ? format(filters.dateRange.to, "yyyy-MM-dd") : "";
   if (fromDate || toDate) {
     parts.push(`${KEYS.dateRange}:${fromDate},${toDate}`);
   }
@@ -52,7 +58,7 @@ const serializeFilters = (filters: SearchFilters): string => {
   return parts.join("+");
 };
 
-const parseFilters = (value: string): SearchFilters => {
+export const parseFilters = (value: string): SearchFilters => {
   if (!value) return DEFAULT_FILTERS;
 
   const filters = { ...DEFAULT_FILTERS };
@@ -64,13 +70,21 @@ const parseFilters = (value: string): SearchFilters => {
 
     switch (key) {
       case KEYS.languages: {
-        filters.languages = value.split(",").filter(Boolean);
+        filters.languages = value.split(",").filter(Boolean).map((language) => {
+          try {
+            return decodeURIComponent(language);
+          } catch {
+            return language;
+          }
+        });
         break;
       }
       case KEYS.dateRange: {
         const [from, to] = value.split(",");
-        filters.dateRange.from = from ? new Date(from) : null;
-        filters.dateRange.to = to ? new Date(to) : null;
+        filters.dateRange = {
+          from: from ? parseDate(from) : null,
+          to: to ? parseDate(to) : null,
+        };
         break;
       }
       case KEYS.sortBy: {
@@ -107,10 +121,6 @@ export function useSearchFilters() {
       setFilters((prev) => ({
         ...prev,
         ...newFilters,
-        dateRange: {
-          from: newFilters.dateRange?.from ?? prev.dateRange.from,
-          to: newFilters.dateRange?.to ?? prev.dateRange.to,
-        },
       }));
     },
     [setFilters]

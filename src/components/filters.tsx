@@ -4,6 +4,7 @@ import {
   format,
   isAfter,
   isBefore,
+  parseISO,
   startOfMonth,
   startOfWeek,
   startOfYear,
@@ -21,6 +22,7 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { SavedFilters } from "@/components/saved-filters";
 import { Button } from "@/components/ui/button";
 import { Calendar as CalendarComponent } from "@/components/ui/calendar";
 import {
@@ -57,6 +59,7 @@ export function Filters({ filters, updateFilters }: FilterProps) {
       <LanguageFilter filters={filters} updateFilters={updateFilters} />
       <DateRangeFilter filters={filters} updateFilters={updateFilters} />
       <SortFilter filters={filters} updateFilters={updateFilters} />
+      <SavedFilters filters={filters} onApply={updateFilters} />
     </div>
   );
 }
@@ -271,7 +274,7 @@ function DateRangeFilter({ filters, updateFilters }: FilterProps) {
       return;
     }
 
-    const date = new Date(value);
+    const date = parseISO(value);
     if (Number.isNaN(date.getTime())) return;
 
     if (

@@ -1,3 +1,4 @@
+import { format } from "date-fns";
 import { Octokit } from "octokit";
 import { useEffect, useState } from "react";
 import { sessionCache } from "@/lib/cache";
@@ -37,13 +38,11 @@ export function useGitHubIssues(filters: SearchFilters) {
           query += ` (${languageQuery})`;
         }
 
-        if (filters.dateRange.from) {
-          const fromDate = filters.dateRange.from.toISOString().split("T")[0];
-          query += ` created:${fromDate}`;
-        }
-        if (filters.dateRange.to) {
-          const toDate = filters.dateRange.to.toISOString().split("T")[0];
-          query += `..${toDate}`;
+        const { from, to } = filters.dateRange;
+        if (from || to) {
+          const start = from ? format(from, "yyyy-MM-dd") : "*";
+          const end = to ? format(to, "yyyy-MM-dd") : "*";
+          query += ` created:${start}..${end}`;
         }
 
         const sort = filters.sortBy || "created";
@@ -51,7 +50,8 @@ export function useGitHubIssues(filters: SearchFilters) {
         const page = filters.page || 1;
         const perPage = filters.perPage || 30;
 
-        const response = await octokit.request("GET /search/issues", {
+        // Expand q as a URI variable so literal plus signs in C++ survive.
+        const response = await octokit.request("GET /search/issues{?q}", {
           q: query,
           sort,
           order,
