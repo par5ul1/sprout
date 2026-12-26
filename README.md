@@ -38,7 +38,10 @@ Live Website: [https://par5ul1.github.io/sprout/](https://par5ul1.github.io/spro
 1. Select programming languages you're interested in
 2. Optionally set date ranges to filter recent issues
 3. Use the sort options to find issues that match your preferences
-4. Click on any issue to view it on GitHub
+4. Open **Saved filters**, enter a name and select **Save**. Select a saved name to apply it or use the trash icon to remove it.
+5. Click on any issue to view it on GitHub
+
+Saved filters stay in the current browser. Each one stores the selected languages, dates and sort options. Applying it starts at page one. Date presets save the actual dates you selected, so a saved week stays the same when you return later.
 
 ## Development
 
